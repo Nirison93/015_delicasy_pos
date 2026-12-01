@@ -131,6 +131,7 @@ Route::middleware([
 
     Route::post('/refunds', [RefundController::class, 'store'])->name('refunds.store');
 
+    Route::get('/reports/export/sales', [ReportController::class, 'exportSales'])->name('reports.sales.export');
     Route::get('/reports/cash-drawer', [ReportController::class, 'cashDrawerReport'])->name('reports.cashDrawer');
     Route::get('/reports/user-activity', [ReportController::class, 'userActivityReport'])->name('reports.userActivity');
     Route::get('/reports/category-wise-sales', [SubReportController::class, 'categoryWiseSales'])->name('reports.categoryWiseSales');

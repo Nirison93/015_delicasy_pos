@@ -1,77 +1,109 @@
 <style scoped>
-/* DataTable search filter */
-#CategoryTable_filter {
+.category-table :deep(.category-table-toolbar) {
   display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  margin-bottom: 0;
-}
-#CategoryTable_filter label {
-  font-size: 0;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-#CategoryTable_filter input[type="search"] {
-  font-weight: 400;
-  padding: 12px 18px;
-  font-size: 15px;
-  color: #1e293b;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
-  outline: none;
-  width: 100%;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-#CategoryTable_filter input[type="search"]:focus {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  justify-content: flex-end;
+  padding: 16px 20px;
+  border-bottom: 1px solid #f1f5f9;
 }
 
-/* Pagination */
-.dataTables_wrapper .dataTables_paginate {
+.category-table :deep(.category-table-scroll) {
+  overflow-x: auto;
+}
+
+.category-table :deep(#CategoryTable_filter) {
   display: flex;
-  justify-content: center;
+  justify-content: flex-end;
+  width: 100%;
+}
+
+.category-table :deep(#CategoryTable_filter label) {
+  display: flex;
   align-items: center;
-  margin-top: 16px;
-  gap: 4px;
+  width: 100%;
+  max-width: 360px;
+  font-size: 0;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button {
-  padding: 10px 16px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s ease;
+
+.category-table :deep(#CategoryTable_filter input[type="search"]) {
+  width: 100%;
+  height: 42px;
+  margin: 0;
+  padding: 0 14px;
   border: 1px solid #e2e8f0;
-  color: #475569;
+  border-radius: 10px;
+  outline: none;
+  background: #f8fafc;
+  color: #1e293b;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.category-table :deep(#CategoryTable_filter input[type="search"]:focus) {
+  border-color: #10b981;
   background: #fff;
+  box-shadow: 0 0 0 3px rgb(16 185 129 / 12%);
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-  background: #eff6ff;
-  border-color: #93c5fd;
-  color: #2563eb;
+
+.category-table :deep(.category-table-footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.current {
-  background: #3b82f6;
-  border-color: #3b82f6;
-  color: #fff;
+
+.category-table :deep(.dataTables_info) {
+  padding: 0;
+  color: #64748b;
+  font-size: 13px;
 }
-.dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
-  opacity: 0.4;
+
+.category-table :deep(.dataTables_paginate) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+}
+
+.category-table :deep(.dataTables_paginate .paginate_button) {
+  margin: 0;
+  padding: 7px 11px;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px;
+  background: #fff !important;
+  color: #475569 !important;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.category-table :deep(.dataTables_paginate .paginate_button:hover) {
+  border-color: #a7f3d0 !important;
+  background: #ecfdf5 !important;
+  color: #047857 !important;
+}
+
+.category-table :deep(.dataTables_paginate .paginate_button.current),
+.category-table :deep(.dataTables_paginate .paginate_button.current:hover) {
+  border-color: #059669 !important;
+  background: #059669 !important;
+  color: #fff !important;
+}
+
+.category-table :deep(.dataTables_paginate .paginate_button.disabled),
+.category-table :deep(.dataTables_paginate .paginate_button.disabled:hover) {
+  opacity: 0.45;
   cursor: default;
 }
 
-/* Info text */
-.dataTables_wrapper .dataTables_info {
-  font-size: 14px;
-  color: #94a3b8;
-  padding-top: 12px;
-}
+@media (max-width: 640px) {
+  .category-table :deep(.category-table-footer) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 
-.dataTables_wrapper {
-  margin-bottom: 0;
+  .category-table :deep(.dataTables_paginate) {
+    flex-wrap: wrap;
+  }
 }
 </style>
 
@@ -149,61 +181,57 @@
 
       <!-- ── Table card ── -->
       <template v-if="allcategories && allcategories.length > 0">
-        <div class="overflow-hidden rounded-2xl bg-white shadow-md ring-1 ring-slate-200/60">
-          <div class="overflow-x-auto">
-            <table id="CategoryTable" class="w-full text-left text-[15px]">
+        <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-200/60">
+          <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 class="text-[17px] font-semibold text-slate-800">Category list</h2>
+              <p class="mt-1 text-[13px] text-slate-500">View and manage your food and beverage categories.</p>
+            </div>
+            <span class="w-fit rounded-full bg-slate-100 px-3 py-1 text-[12px] font-medium text-slate-600">
+              {{ allcategories.length }} {{ allcategories.length === 1 ? 'category' : 'categories' }}
+            </span>
+          </div>
+          <div class="category-table">
+            <table id="CategoryTable" class="w-full min-w-[640px] text-left text-[15px]">
               <thead>
-                <tr class="border-b border-slate-200 bg-slate-800 text-lg font-semibold tracking-wide text-white">
-                  <th class="px-6 py-5">Name</th>
-                  <th class="px-6 py-5">Parent Hierarchy</th>
-                  <th class="px-6 py-5">Image</th>
-                  <th class="px-6 py-5 text-center">Actions</th>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[12px] font-semibold uppercase tracking-[0.08em] text-slate-500">
+                  <th class="px-6 py-4">Category name</th>
+                  <th class="px-6 py-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
                 <tr
                   v-for="category in allcategories"
                   :key="category.id"
-                  class="transition-colors hover:bg-slate-50"
+                  class="transition-colors duration-150 hover:bg-slate-50/80"
                 >
                   <!-- Name + badge -->
-                  <td class="px-6 py-4">
-                    <span class="text-[15px] font-semibold text-slate-800">{{ category.name || "N/A" }}</span>
+                  <td class="px-6 py-[18px]">
+                    <span class="font-semibold text-slate-800">{{ category.name || "N/A" }}</span>
                     <span
                       :class="[
-                        'ml-2 inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold',
+                        'ml-2 inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset',
                         category.category_type == 0
-                          ? 'bg-emerald-100 text-emerald-700'
-                          : 'bg-blue-100 text-blue-700'
+                          ? 'bg-emerald-50 text-emerald-700 ring-emerald-600/15'
+                          : 'bg-amber-50 text-amber-700 ring-amber-600/15'
                       ]"
                     >
                       {{ category.category_type == 0 ? 'Food' : 'Beverages' }}
                     </span>
                   </td>
 
-                  <!-- Hierarchy -->
-                  <td class="px-6 py-4 text-[15px] text-slate-500">
-                    {{ category.hierarchy_string || "N/A" }}
-                  </td>
-
-                  <!-- Image -->
-                  <td class="px-6 py-4">
-                    <img v-if="category.image" :src="`/storage/${category.image}`" class="h-11 w-11 rounded-lg object-cover ring-1 ring-slate-200" />
-                    <span v-else class="text-[13px] text-slate-300">No Image</span>
-                  </td>
-
                   <!-- Actions -->
-                  <td class="px-6 py-4">
-                    <div class="flex items-center justify-center gap-2">
+                  <td class="px-6 py-3.5">
+                    <div class="flex items-center justify-end gap-2">
                       <!-- Edit -->
                       <button
                         @click="() => { if (HasRole(['Admin'])) openEditModal(category); }"
                         :disabled="!HasRole(['Admin'])"
                         :class="[
-                          'inline-flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold transition active:scale-95',
+                          'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold transition active:scale-95',
                           HasRole(['Admin'])
-                            ? 'bg-slate-800 text-white hover:bg-slate-900'
-                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                            ? 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            : 'cursor-not-allowed bg-slate-100 text-slate-400'
                         ]"
                         :title="HasRole(['Admin']) ? '' : 'You do not have permission to edit'"
                       >
@@ -218,10 +246,10 @@
                         @click="() => { if (HasRole(['Admin'])) openDeleteModal(category); }"
                         :disabled="!HasRole(['Admin'])"
                         :class="[
-                          'inline-flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-[14px] font-semibold transition active:scale-95',
+                          'inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[13px] font-semibold transition active:scale-95',
                           HasRole(['Admin'])
-                            ? 'bg-red-500 text-white hover:bg-red-600'
-                            : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                            ? 'bg-rose-50 text-rose-700 hover:bg-rose-100'
+                            : 'cursor-not-allowed bg-slate-100 text-slate-400'
                         ]"
                         :title="HasRole(['Admin']) ? '' : 'You do not have permission to delete'"
                       >
@@ -315,7 +343,7 @@ $(document).ready(function () {
   // Initialize DataTable
   function initCategoryTable() {
     let table = $("#CategoryTable").DataTable({
-      dom: "Bfrtip",
+      dom: '<"category-table-toolbar"f><"category-table-scroll"t><"category-table-footer"ip>',
       pageLength: 10,
       buttons: [],
 
@@ -325,7 +353,7 @@ $(document).ready(function () {
 
       columnDefs: [
         {
-          targets: 2, // Disable search for Image column
+          targets: 1, // Keep action labels out of category search results
           searchable: false,
         },
         {
