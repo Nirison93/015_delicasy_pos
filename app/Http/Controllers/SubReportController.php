@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Services\CashDrawerReconciliationService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 
@@ -48,12 +49,12 @@ class SubReportController extends Controller
         $perPage = max(1, min(100, (int) $request->input('per_page', 25)));
         [$from, $to, $startRaw, $endRaw] = $this->dateRange($request);
 
-        $rows = SaleItem::query()
+        $categoryQuery = SaleItem::query()
             ->join('sales', 'sales.id', '=', 'sale_items.sale_id')
             ->leftJoin('products', 'products.id', '=', 'sale_items.product_id')
             ->leftJoin('categories', 'categories.id', '=', 'products.category_id');
-        $this->applyWindow($rows, $from, $to, 'sales.created_at');
-        $rows = $rows
+        $this->applyWindow($categoryQuery, $from, $to, 'sales.created_at');
+        $categoryQuery
             ->selectRaw("
                 COALESCE(categories.name, 'Uncategorised') as category,
                 COALESCE(MIN(categories.id), 0) as category_id,
@@ -63,12 +64,36 @@ class SubReportController extends Controller
             ")
             ->groupBy('categories.name')
             ->orderByDesc('total')
-            ->orderBy('category')
-            ->paginate($perPage)
-            ->withQueryString();
+            ->orderBy('category');
+
+        $categoryRows = $categoryQuery->get();
+        $currentPage = LengthAwarePaginator::resolveCurrentPage('page');
+        $rows = new LengthAwarePaginator(
+            $categoryRows->forPage($currentPage, $perPage)->values(),
+            $categoryRows->count(),
+            $perPage,
+            $currentPage,
+            [
+                'path' => LengthAwarePaginator::resolveCurrentPath(),
+                'pageName' => 'page',
+            ]
+        );
+        $rows->withQueryString();
+
+        $salesCountQuery = Sale::query();
+        $this->applyWindow($salesCountQuery, $from, $to, 'sales.created_at');
+
+        $summary = [
+            'category_count' => $categoryRows->count(),
+            'total_qty' => (float) $categoryRows->sum(fn ($row) => (float) $row->qty),
+            'total_revenue' => (float) $categoryRows->sum(fn ($row) => (float) $row->total),
+            'total_transactions' => (int) $salesCountQuery->distinct('sales.id')->count('sales.id'),
+        ];
 
         return Inertia::render('Reports/CategoryWiseSales', [
             'rows'        => $rows,
+            'chartRows'   => $categoryRows->values(),
+            'summary'     => $summary,
             'startDate'   => $startRaw,
             'endDate'     => $endRaw,
             'companyInfo' => CompanyInfo::first(),
