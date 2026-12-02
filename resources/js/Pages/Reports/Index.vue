@@ -68,9 +68,10 @@
 
                         <!-- Filter Button -->
                         <div class="flex items-end">
-                            <button @click="filterData"
-                                class="w-full h-10 px-4 text-lg font-semibold text-white bg-[var(--accent-600)] rounded-lg hover:bg-[var(--accent-700)] active:scale-[.98] transition flex items-center justify-center gap-2 shadow-sm shadow-[var(--accent-600)]/20">
-                                <i class="ri-filter-3-line"></i> Apply Filter
+                            <button @click="filterData" :disabled="isReportLoading"
+                                class="w-full h-10 px-4 text-lg font-semibold text-white bg-[var(--accent-600)] rounded-lg hover:bg-[var(--accent-700)] active:scale-[.98] transition flex items-center justify-center gap-2 shadow-sm shadow-[var(--accent-600)]/20 disabled:opacity-60 disabled:cursor-wait">
+                                <i :class="isReportLoading ? 'ri-loader-4-line animate-spin' : 'ri-filter-3-line'"></i>
+                                {{ isReportLoading ? 'Loading report...' : 'Apply Filter' }}
                             </button>
                         </div>
 
@@ -83,6 +84,10 @@
                         </div>
                     </div>
                 </div>
+            </div>
+            <div v-if="isReportLoading" class="mb-5 flex items-center gap-2 rounded-lg border border-[var(--accent-100)] bg-white px-4 py-3 text-lg font-medium text-slate-600" role="status" aria-live="polite">
+                <i class="ri-loader-4-line animate-spin text-[var(--accent-600)]"></i>
+                Updating report data...
             </div>
 
             <!-- KPI Cards -->
@@ -148,8 +153,9 @@
                                 <i class="ri-file-excel-2-line"></i> Excel (Page)
                             </button>
                             <button @click="downloadAllSalesTableExcel"
+                                title="Downloads an Excel-compatible CSV using a streamed server export"
                                 class="h-9 px-4 inline-flex items-center gap-2 text-lg font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 active:scale-[.98] transition shadow-sm">
-                                <i class="ri-file-excel-2-line"></i> Excel (All)
+                                <i class="ri-file-excel-2-line"></i> Excel (All - CSV)
                             </button>
                         </div>
                     </div>
@@ -164,7 +170,7 @@
                             </div>
                             <div>
                                 <p class="text-[11px] text-slate-500 text-lg ">Total Qty</p>
-                                <p class="text-lg font-bold text-slate-900">{{ salesTotalQty.toLocaleString() }}</p>
+                                <p class="text-lg font-bold text-slate-900">{{ Number(salesSummary.total_quantity || 0).toLocaleString() }}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
@@ -173,7 +179,7 @@
                             </div>
                             <div>
                                 <p class="text-[11px] text-slate-500 text-lg ">Gross Sales</p>
-                                <p class="text-lg font-bold text-slate-900">{{ finalSalesAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
+                                <p class="text-lg font-bold text-slate-900">{{ Number(salesSummary.final_sales_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
@@ -182,7 +188,7 @@
                             </div>
                             <div>
                                 <p class="text-[11px] text-slate-500 text-lg ">Discounts</p>
-                                <p class="text-lg font-bold text-slate-900">{{ totalDiscounts.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
+                                <p class="text-lg font-bold text-slate-900">{{ Number(salesSummary.total_discounts || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
@@ -191,7 +197,7 @@
                             </div>
                             <div>
                                 <p class="text-[11px] text-slate-500 text-lg ">Profit</p>
-                                <p class="text-lg font-bold text-slate-900">{{ salesProfitTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
+                                <p class="text-lg font-bold text-slate-900">{{ Number(salesSummary.profit || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</p>
                             </div>
                         </div>
                     </div>
@@ -227,7 +233,7 @@
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="(s, i) in salesData" :key="s.id ?? i" class="hover:bg-[var(--accent-50)]/60 transition-colors">
                                 <td class="px-3 py-2 text-center text-slate-500 text-xs">
-                                    <div class="font-semibold text-slate-900">{{ (sales.current_page - 1) * 25 + i + 1 }}</div>
+                                    <div class="font-semibold text-slate-900">{{ (sales.current_page - 1) * salesPerPage + i + 1 }}</div>
                                     <div class="text-[9px] text-slate-900">{{ formatDate(s.sale_date) }}</div>
                                 </td>
                                 <td class="px-3 py-2 font-semibold text-slate-900">{{ s.order_id || 'Service' }}</td>
@@ -316,9 +322,9 @@
 
                     <div class="text-right">
                         <p class="text-lg text-slate-500">
-                            <span class="font-semibold text-slate-800">{{ sales.total ? (sales.current_page - 1) * 25 + 1 : 0 }}</span>
+                            <span class="font-semibold text-slate-800">{{ sales.total ? (sales.current_page - 1) * salesPerPage + 1 : 0 }}</span>
                             to
-                            <span class="font-semibold text-slate-800">{{ Math.min(sales.current_page * 25, sales.total) }}</span>
+                            <span class="font-semibold text-slate-800">{{ Math.min(sales.current_page * salesPerPage, sales.total) }}</span>
                             of
                             <span class="font-semibold text-slate-800">{{ sales.total }}</span>
                             entries
@@ -398,8 +404,8 @@ ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale, LinearScale,
 
 // Props
 const props = defineProps({
-    products: { type: Array, required: true },
-    sales: { type: Array, required: true },
+    products: { type: [Array, Object], required: true },
+    sales: { type: [Array, Object], required: true },
     ownersList: { type: Array, required: true },
     totalSaleAmount: { type: Number, required: true },
     averageTransactionValue: { type: Number, required: true },
@@ -409,10 +415,13 @@ const props = defineProps({
     totalCustomDiscountLkr: { type: Number, required: true },
     totalCustomer: { type: Number, required: true },
     totalRefunds: { type: Number, default: 0 },
+    salesSummary: { type: Object, default: () => ({}) },
     cashDrawerSummary: { type: Object, default: () => ({}) },
     startDate: { type: String, default: "" },
     endDate: { type: String, default: "" },
     categorySales: { type: Object, required: true },
+    paymentMethodTotals: { type: Object, default: () => ({}) },
+    productQuantities: { type: Object, default: () => ({}) },
     employeeSalesSummary: { type: Object, required: true },
     stockTransactionsReturn: { type: Array, default: () => [] },
     companyInfo: { type: Object, default: () => ({}) },
@@ -423,9 +432,10 @@ const startDate = ref(props.startDate);
 const endDate = ref(props.endDate);
 const products = ref(props.products);
 const sales = ref(props.sales);
-const salesPerPage = ref(10);
-const productsPerPage = ref(10);
+const salesPerPage = ref(Number(props.sales?.per_page || 25));
+const productsPerPage = ref(Number(props.products?.per_page || 10));
 const productSearch = ref("");
+const isReportLoading = ref(false);
 
 // ---------- Shared helpers ----------
 const safe = (s) => String(s).replace(/[^\dA-Za-z-]/g, "_");
@@ -592,25 +602,40 @@ const filterData = () => {
         alert("Start date cannot be greater than end date.");
         return;
     }
-    router.get(
-        route("reports.index"),
-        { start_date: startDate.value, end_date: endDate.value, sales_page: 1, products_page: 1 },
-        { preserveScroll: true, preserveState: false }
-    );
+    visitReport({
+        start_date: startDate.value,
+        end_date: endDate.value,
+        sales_page: 1,
+        per_page: salesPerPage.value,
+        products_page: 1,
+        products_per_page: productsPerPage.value,
+    });
+};
+
+const visitReport = (params) => {
+    if (isReportLoading.value) return;
+    isReportLoading.value = true;
+    router.get(route("reports.index"), params, {
+        preserveScroll: true,
+        preserveState: false,
+        onFinish: () => {
+            isReportLoading.value = false;
+        },
+    });
 };
 
 // Pagination info
 const salesPaginationInfo = computed(() => {
     if (!sales.value || !sales.value.current_page) return "";
-    const from = (sales.value.current_page - 1) * 25 + 1;
-    const to = Math.min(sales.value.current_page * 25, sales.value.total);
+    const from = (sales.value.current_page - 1) * salesPerPage.value + 1;
+    const to = Math.min(sales.value.current_page * salesPerPage.value, sales.value.total);
     return `${from}-${to} of ${sales.value.total}`;
 });
 
 const productsPaginationInfo = computed(() => {
     if (!products.value || !products.value.current_page) return `${filteredProductsData.value.length} products`;
-    const from = (products.value.current_page - 1) * 25 + 1;
-    const to = Math.min(products.value.current_page * 25, products.value.total);
+    const from = (products.value.current_page - 1) * productsPerPage.value + 1;
+    const to = Math.min(products.value.current_page * productsPerPage.value, products.value.total);
     return `${from}-${to} of ${products.value.total}`;
 });
 
@@ -644,29 +669,25 @@ const prevSalesPage = () => {
 
 const goToSalesPage = (page) => {
     if (!page || page < 1 || (sales.value.last_page && page > sales.value.last_page)) return;
-    router.get(
-        route("reports.index"),
-        {
-            start_date: startDate.value,
-            end_date: endDate.value,
-            sales_page: page,
-            per_page: salesPerPage.value,
-        },
-        { preserveScroll: true }
-    );
+    visitReport({
+        start_date: startDate.value,
+        end_date: endDate.value,
+        sales_page: page,
+        per_page: salesPerPage.value,
+        products_page: products.value?.current_page || 1,
+        products_per_page: productsPerPage.value,
+    });
 };
 
 const changeSalesPerPage = () => {
-    router.get(
-        route("reports.index"),
-        {
-            start_date: startDate.value,
-            end_date: endDate.value,
-            sales_page: 1,
-            per_page: salesPerPage.value,
-        },
-        { preserveScroll: true }
-    );
+    visitReport({
+        start_date: startDate.value,
+        end_date: endDate.value,
+        sales_page: 1,
+        per_page: salesPerPage.value,
+        products_page: products.value?.current_page || 1,
+        products_per_page: productsPerPage.value,
+    });
 };
 
 const nextProductsPage = () => {
@@ -683,29 +704,25 @@ const prevProductsPage = () => {
 
 const goToProductsPage = (page) => {
     if (!page || page < 1 || (products.value.last_page && page > products.value.last_page)) return;
-    router.get(
-        route("reports.index"),
-        {
-            start_date: startDate.value,
-            end_date: endDate.value,
-            products_page: page,
-            per_page: productsPerPage.value,
-        },
-        { preserveScroll: true }
-    );
+    visitReport({
+        start_date: startDate.value,
+        end_date: endDate.value,
+        sales_page: sales.value?.current_page || 1,
+        per_page: salesPerPage.value,
+        products_page: page,
+        products_per_page: productsPerPage.value,
+    });
 };
 
 const changeProductsPerPage = () => {
-    router.get(
-        route("reports.index"),
-        {
-            start_date: startDate.value,
-            end_date: endDate.value,
-            products_page: 1,
-            per_page: productsPerPage.value,
-        },
-        { preserveScroll: true }
-    );
+    visitReport({
+        start_date: startDate.value,
+        end_date: endDate.value,
+        sales_page: sales.value?.current_page || 1,
+        per_page: salesPerPage.value,
+        products_page: 1,
+        products_per_page: productsPerPage.value,
+    });
 };
 
 // Quick Filters
@@ -714,12 +731,14 @@ const showQuickFilter = ref(false);
 const quickFilterOptions = [
     { key: 'today', label: 'Today' },
     { key: 'yesterday', label: 'Yesterday' },
+    { key: 'last_7_days', label: 'Last 7 Days' },
     { key: 'this_week', label: 'This Week' },
     { key: 'last_week', label: 'Last Week' },
     { key: 'this_month', label: 'This Month' },
     { key: 'last_month', label: 'Last Month' },
     { key: 'this_year', label: 'This Year' },
     { key: 'last_year', label: 'Last Year' },
+    { key: 'all_time', label: 'All Time' },
 ];
 
 const applyQuickFilter = (period) => {
@@ -741,6 +760,13 @@ const applyQuickFilter = (period) => {
             const y = new Date(t);
             y.setDate(t.getDate() - 1);
             start = end = fmt(y);
+            break;
+        }
+        case 'last_7_days': {
+            const firstDay = new Date(t);
+            firstDay.setDate(t.getDate() - 6);
+            start = fmt(firstDay);
+            end = fmt(t);
             break;
         }
         case 'this_week': {
@@ -775,6 +801,10 @@ const applyQuickFilter = (period) => {
             start = fmt(new Date(t.getFullYear() - 1, 0, 1));
             end = fmt(new Date(t.getFullYear() - 1, 11, 31));
             break;
+        case 'all_time':
+            start = "";
+            end = "";
+            break;
     }
 
     startDate.value = start;
@@ -787,18 +817,7 @@ const applyQuickFilter = (period) => {
 const sortDescending = (data) =>
     Object.entries(data).sort((a, b) => b[1] - a[1]).reduce((acc, [k, v]) => ((acc[k] = v), acc), {});
 
-const productQuantities = computed(() => {
-    const quantities = {};
-    const raw = (sales.value && sales.value.data) || props.sales || [];
-    const salesToUse = Array.isArray(raw) ? raw : (props.sales || []);
-    salesToUse.forEach((sale) => {
-        (sale.sale_items || []).forEach((item) => {
-            const name = item.product && item.product.name ? item.product.name : "N/A";
-            quantities[name] = (quantities[name] || 0) + Number(item.quantity || 0);
-        });
-    });
-    return sortDescending(quantities);
-});
+const productQuantities = computed(() => sortDescending(props.productQuantities || {}));
 
 const CHART_PALETTE = [
     "#6366F1", "#F59E0B", "#10B981", "#EC4899", "#3B82F6", "#22C55E",
@@ -825,16 +844,7 @@ const chartOptions = {
     }
 };
 
-const paymentMethodTotals = computed(() => {
-    const totals = {};
-    const raw = (sales.value && sales.value.data) || props.sales || [];
-    const salesToUse = Array.isArray(raw) ? raw : (props.sales || []);
-    salesToUse.forEach((s) => {
-        const m = s.payment_method || "N/A";
-        totals[m] = (totals[m] || 0) + (parseFloat(s.total_amount) || 0);
-    });
-    return sortDescending(totals);
-});
+const paymentMethodTotals = computed(() => sortDescending(props.paymentMethodTotals || {}));
 
 const chartData1 = computed(() => ({
     labels: Object.keys(paymentMethodTotals.value),
@@ -897,7 +907,7 @@ const downloadSalesTableExcel = () => {
     ];
 
     const salesRows = (sales.value && sales.value.data) || sales.value || [];
-    const pageStart = (sales.value && sales.value.current_page) ? (sales.value.current_page - 1) * 25 : 0;
+    const pageStart = (sales.value && sales.value.current_page) ? (sales.value.current_page - 1) * salesPerPage.value : 0;
     const rows = salesRows.map((s, i) => {
         const qty = saleQty(s);
         const total = Number(s.total_amount || 0);
@@ -959,102 +969,19 @@ const downloadSalesTableExcel = () => {
     XLSX.writeFile(wb, `Sales_Report_${safe(dateRangeLabel.value)}.xlsx`);
 };
 
-// Download all sales data to Excel (regardless of pagination)
-const downloadAllSalesTableExcel = async () => {
-    try {
-        const allSales = [];
-        let currentPage = 1;
-        const lastPage = sales.value?.last_page || 1;
+// A streamed CSV is Excel-compatible and avoids accumulating every sale in the browser.
+const downloadAllSalesTableExcel = () => {
+    if (isReportLoading.value) return;
 
-        // Collect data from all pages
-        while (currentPage <= lastPage) {
-            await new Promise((resolve) => {
-                router.get(
-                    route("reports.index"),
-                    {
-                        start_date: startDate.value,
-                        end_date: endDate.value,
-                        sales_page: currentPage,
-                        per_page: 100,
-                    },
-                    {
-                        preserveScroll: true,
-                        onSuccess: (page) => {
-                            const pageData = page.props.sales?.data || [];
-                            allSales.push(...pageData);
-                            resolve();
-                        },
-                        onError: () => {
-                            throw new Error("Failed to fetch page " + currentPage);
-                        },
-                    }
-                );
-            });
+    const url = new URL(route("reports.sales.export"), window.location.origin);
+    if (startDate.value) url.searchParams.set("start_date", startDate.value);
+    if (endDate.value) url.searchParams.set("end_date", endDate.value);
 
-            currentPage++;
-        }
-
-        if (allSales.length === 0) {
-            alert("No data available to download.");
-            return;
-        }
-
-        const header = [
-            "#", "Date", "Order Number", "Customer", "Dish Qty",
-            "Total Price", "Service Charge (%)", "Price with Service"
-        ];
-
-        const rows = allSales.map((s, i) => {
-            const qty = saleQty(s);
-            const total = Number(s.total_amount || 0);
-            const svcPct = Number(s.service_charge || 0);
-            const priceWSvc = priceWithService(s);
-
-            return [
-                i + 1,
-                formatDate(s.sale_date),
-                s.order_id ? s.order_id : `Service - ${s.service_name || ""}`,
-                s.customer?.name ?? "N/A",
-                qty,
-                total,
-                svcPct,
-                priceWSvc,
-            ];
-        });
-
-        const aoa = [header, ...rows];
-        const wb = XLSX.utils.book_new();
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-
-        const widths = header.map((h, c) => {
-            const contentLens = aoa.map(r => (r[c] == null ? 0 : String(r[c]).length));
-            const maxLen = Math.max(h.length, ...contentLens);
-            return { wch: Math.min(Math.max(maxLen + 2, 12), 40) };
-        });
-        ws['!cols'] = widths;
-
-        const formatCols = { qty: 4, money: [5, 7], percent: 6 };
-        const range = XLSX.utils.decode_range(ws['!ref']);
-
-        for (let R = 1; R <= range.e.r; R++) {
-            const qCell = ws[XLSX.utils.encode_cell({ r: R, c: formatCols.qty })];
-            if (qCell && typeof qCell.v === "number") qCell.z = "0";
-
-            for (const C of formatCols.money) {
-                const cell = ws[XLSX.utils.encode_cell({ r: R, c: C })];
-                if (cell && typeof cell.v === "number") cell.z = "0.00";
-            }
-
-            const pCell = ws[XLSX.utils.encode_cell({ r: R, c: formatCols.percent })];
-            if (pCell && typeof pCell.v === "number") pCell.z = "0.00";
-        }
-
-        XLSX.utils.book_append_sheet(wb, ws, "Sales");
-        XLSX.writeFile(wb, `Sales_Report_All_${safe(dateRangeLabel.value)}.xlsx`);
-    } catch (error) {
-        console.error("Error downloading all sales data:", error);
-        alert(`Failed to download all data: ${error.message}`);
-    }
+    const link = document.createElement("a");
+    link.href = url.toString();
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
 };
 
 // ---------- PDF/CSV Exports ----------
@@ -1109,7 +1036,7 @@ const downloadSalesTableCSV = () => {
         const s = String(v ?? "");
         return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const rows = (sales.value || []).map((s, i) => [
+    const rows = salesData.value.map((s, i) => [
         i + 1,
         formatDate(s.sale_date),
         s.order_id ? s.order_id : `Service - ${s.service_name || ""}`,
@@ -1183,7 +1110,7 @@ const downloadSalesTablePDF = () => {
 
     // ── Summary pills (key totals) ────────────────────────────────────────
     const pills = [
-        { label: "Transactions", value: (sales.value || []).length.toLocaleString() },
+        { label: "Transactions", value: salesData.value.length.toLocaleString() },
         { label: "Total Qty", value: salesTotalQty.value.toLocaleString() },
         { label: "Gross (LKR)", value: salesGrossTotal.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
         { label: "Discounts (LKR)", value: totalDiscounts.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) },
@@ -1211,7 +1138,7 @@ const downloadSalesTablePDF = () => {
     ]];
 
     const salesRows = (sales.value && sales.value.data) || sales.value || [];
-    const pageStart = (sales.value && sales.value.current_page) ? (sales.value.current_page - 1) * 25 : 0;
+    const pageStart = (sales.value && sales.value.current_page) ? (sales.value.current_page - 1) * salesPerPage.value : 0;
     const body = salesRows.map((s, i) => [
         pageStart + i + 1,
         formatDate(s.sale_date),
@@ -1298,7 +1225,7 @@ const downloadStockTablePDF = () => {
     const doc = new jsPDF("l", "mm", "a4");
 
     const productsRows = (products.value && products.value.data) || products.value || [];
-    const pageStart = (products.value && products.value.current_page) ? (products.value.current_page - 1) * 25 : 0;
+    const pageStart = (products.value && products.value.current_page) ? (products.value.current_page - 1) * productsPerPage.value : 0;
     const rows = productsRows.map((p, i) => [
         pageStart + i + 1,
         p.name || "N/A",
