@@ -14,6 +14,14 @@ defineProps({
 
 const showPassword = ref(false);
 const isFormVisible = ref(false);
+const snowflakes = Array.from({ length: 48 }, (_, index) => ({
+  left: (index * 37 + 11) % 100,
+  size: 4 + (index * 5) % 9,
+  delay: -((index * 0.43) % 12),
+  duration: 7 + (index * 3) % 8,
+  drift: ((index * 29) % 70) - 35,
+  opacity: 0.45 + (index % 5) * 0.1,
+}));
 
 const form = useForm({
   identity: "",
@@ -48,6 +56,95 @@ const submit = () => {
         class="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
       />
       <div class="absolute inset-0 bg-gradient-to-br from-slate-950/70 via-slate-950/30 to-emerald-950/60"></div>
+
+      <div class="christmas-lights" aria-hidden="true">
+        <span v-for="light in 12" :key="light" :style="{ '--light-delay': `${light * -0.18}s` }"></span>
+      </div>
+
+      <div class="snowfall" aria-hidden="true">
+        <span
+          v-for="(flake, index) in snowflakes"
+          :key="index"
+          class="snowflake"
+          :style="{
+            '--left': `${flake.left}%`,
+            '--size': `${flake.size}px`,
+            '--delay': `${flake.delay}s`,
+            '--duration': `${flake.duration}s`,
+            '--drift': `${flake.drift}px`,
+            '--snow-opacity': flake.opacity,
+          }"
+        ></span>
+      </div>
+
+      <div class="festive-sky" aria-hidden="true">
+        <svg class="sleigh-flight" viewBox="0 0 760 290" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <g class="reindeer reindeer-one">
+            <path d="M142 174c18-16 41-14 53 2 10 13 7 31-7 39-17 10-42 2-49-13-5-10-4-20 3-28Z" fill="#8B4A2D"/>
+            <path d="M187 181l30-10 15 8-38 16-7-14Z" fill="#A65C3A"/>
+            <path d="M215 169l19-14 10 5-14 19-15-10Z" fill="#9B5535"/>
+            <circle cx="234" cy="162" r="3.5" fill="#fff"/>
+            <circle cx="241" cy="160" r="5.5" fill="#F43F5E"/>
+            <path d="M218 165l-9-21m12 18 8-18m-20 22-17-10" stroke="#6B3A25" stroke-width="4" stroke-linecap="round"/>
+            <path d="M151 204l-5 38m32-34 8 35" stroke="#6B3A25" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <g class="reindeer reindeer-two">
+            <path d="M246 174c18-16 41-14 53 2 10 13 7 31-7 39-17 10-42 2-49-13-5-10-4-20 3-28Z" fill="#975136"/>
+            <path d="M291 181l30-10 15 8-38 16-7-14Z" fill="#B66A43"/>
+            <path d="M319 169l19-14 10 5-14 19-15-10Z" fill="#A65C3A"/>
+            <circle cx="338" cy="162" r="3.5" fill="#fff"/>
+            <circle cx="345" cy="160" r="5.5" fill="#F43F5E"/>
+            <path d="M322 165l-9-21m12 18 8-18m-20 22-17-10" stroke="#74432E" stroke-width="4" stroke-linecap="round"/>
+            <path d="M255 204l-5 38m32-34 8 35" stroke="#74432E" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <g class="reindeer reindeer-three">
+            <path d="M350 174c18-16 41-14 53 2 10 13 7 31-7 39-17 10-42 2-49-13-5-10-4-20 3-28Z" fill="#8B4A2D"/>
+            <path d="M395 181l30-10 15 8-38 16-7-14Z" fill="#A65C3A"/>
+            <path d="M423 169l19-14 10 5-14 19-15-10Z" fill="#9B5535"/>
+            <circle cx="442" cy="162" r="3.5" fill="#fff"/>
+            <circle cx="449" cy="160" r="5.5" fill="#F43F5E"/>
+            <path d="M426 165l-9-21m12 18 8-18m-20 22-17-10" stroke="#6B3A25" stroke-width="4" stroke-linecap="round"/>
+            <path d="M359 204l-5 38m32-34 8 35" stroke="#6B3A25" stroke-width="7" stroke-linecap="round"/>
+          </g>
+          <path d="M196 200c70-11 142-11 214 1" stroke="#FACC15" stroke-width="3" stroke-dasharray="7 9" stroke-linecap="round"/>
+          <path d="M406 198h156l22 43H425l-19-43Z" fill="#B91C1C"/>
+          <path d="M422 202h145l-7 16H416l6-16Z" fill="#F59E0B"/>
+          <path d="M423 238c37 24 126 24 162 0" stroke="#7C3A20" stroke-width="9" stroke-linecap="round"/>
+          <path d="M435 246c42 14 105 14 142 0" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+          <g class="santa">
+            <circle cx="488" cy="159" r="28" fill="#F8FAFC"/>
+            <path d="M460 163c2-32 18-48 39-48 17 0 32 10 38 32-25-7-50-1-77 16Z" fill="#DC2626"/>
+            <circle cx="500" cy="112" r="7" fill="#DC2626"/>
+            <path d="M472 158c11 10 34 11 49 0l-4 17c-11 10-32 11-43 0l-2-17Z" fill="#F8FAFC"/>
+            <circle cx="501" cy="145" r="3" fill="#1E293B"/>
+            <path d="M500 155c8 1 12 5 12 9-6 6-18 5-23-1" fill="#F8FAFC"/>
+            <path d="M463 176c20-8 46-8 65 1l12 22h-92l15-23Z" fill="#DC2626"/>
+            <rect x="459" y="196" width="81" height="8" rx="4" fill="#1F2937"/>
+            <rect x="491" y="196" width="13" height="9" rx="2" fill="#FCD34D"/>
+            <path d="M456 210h88" stroke="#F8FAFC" stroke-width="8" stroke-linecap="round"/>
+          </g>
+          <g fill="#10B981">
+            <rect x="530" y="220" width="18" height="13" rx="3"/>
+            <rect x="550" y="218" width="18" height="15" rx="3"/>
+            <rect x="568" y="221" width="15" height="12" rx="3"/>
+          </g>
+          <g fill="#F8FAFC">
+            <circle cx="540" cy="222" r="3"/>
+            <circle cx="556" cy="220" r="3"/>
+            <circle cx="575" cy="223" r="3"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="absolute bottom-10 left-10 right-10">
+        <div class="mb-4 flex items-center gap-3">
+          <span class="h-px w-12 bg-emerald-300/70"></span>
+          <span class="text-[12px] font-bold uppercase tracking-[0.28em] text-emerald-200">Season's greetings</span>
+        </div>
+        <p class="max-w-md text-[42px] font-bold leading-[1.05] tracking-tight text-white">
+          Warm wishes for a festive season <br> Online මුදලාලී
+        </p>
+      </div>
 
     </section>
 
@@ -166,4 +263,144 @@ const submit = () => {
     </main>
   </div>
 </template>
+
+<style scoped>
+.christmas-lights {
+  position: absolute;
+  z-index: 8;
+  top: 20px;
+  left: 4%;
+  right: 4%;
+  height: 34px;
+  display: flex;
+  justify-content: space-between;
+  border-top: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+}
+
+.christmas-lights span {
+  width: 9px;
+  height: 13px;
+  margin-top: 8px;
+  border-radius: 50% 50% 45% 45%;
+  background: #fbbf24;
+  box-shadow: 0 0 14px 4px rgba(251, 191, 36, 0.72);
+  animation: twinkle 1.8s var(--light-delay) ease-in-out infinite alternate;
+}
+
+.christmas-lights span:nth-child(3n) {
+  background: #34d399;
+  box-shadow: 0 0 14px 4px rgba(52, 211, 153, 0.7);
+}
+
+.christmas-lights span:nth-child(3n + 1) {
+  background: #f87171;
+  box-shadow: 0 0 14px 4px rgba(248, 113, 113, 0.68);
+}
+
+.snowfall {
+  position: absolute;
+  z-index: 7;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -20px;
+  left: var(--left);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 9999px;
+  opacity: var(--snow-opacity);
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.75);
+  animation: snowfall var(--duration) var(--delay) linear infinite;
+}
+
+.festive-sky {
+  position: absolute;
+  z-index: 6;
+  top: 11%;
+  left: 2%;
+  width: 82%;
+  max-width: 760px;
+  opacity: 0.96;
+  filter: drop-shadow(0 16px 18px rgba(15, 23, 42, 0.32));
+  animation: sky-enter 1.1s ease-out both;
+}
+
+.sleigh-flight {
+  width: 100%;
+  height: auto;
+  animation: sleigh-bob 3.2s ease-in-out infinite;
+}
+
+.reindeer {
+  transform-origin: center;
+  animation: reindeer-gallop 0.48s ease-in-out infinite alternate;
+}
+
+.reindeer-two {
+  animation-delay: -0.12s;
+}
+
+.reindeer-three {
+  animation-delay: -0.24s;
+}
+
+.santa {
+  transform-origin: 500px 200px;
+  animation: santa-wave 2.4s ease-in-out infinite;
+}
+
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -3vh, 0) rotate(0deg);
+  }
+  100% {
+    transform: translate3d(var(--drift), 105vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes twinkle {
+  from { opacity: 0.38; transform: scale(0.82); }
+  to { opacity: 1; transform: scale(1.08); }
+}
+
+@keyframes sky-enter {
+  from { opacity: 0; transform: translateX(-18%) translateY(-12px); }
+  to { opacity: 0.96; transform: translateX(0) translateY(0); }
+}
+
+@keyframes sleigh-bob {
+  0%, 100% { transform: translateY(0) rotate(-0.4deg); }
+  50% { transform: translateY(-7px) rotate(0.4deg); }
+}
+
+@keyframes reindeer-gallop {
+  from { transform: translateY(0) rotate(-1deg); }
+  to { transform: translateY(-4px) rotate(1deg); }
+}
+
+@keyframes santa-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake,
+  .christmas-lights span,
+  .sleigh-flight,
+  .reindeer,
+  .santa {
+    animation: none;
+  }
+
+  .festive-sky {
+    animation: none;
+  }
+}
+</style>
 
